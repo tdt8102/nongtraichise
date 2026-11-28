@@ -1,18 +1,29 @@
-# Nông trại Chise (prototype)
+# Thung Lũng Đèn Sương
 
-Game nông trại nhỏ làm bằng Unity 2022.3.62f2, chạy trên web (WebGL).
+Prototype offline của **Mist Lantern Valley**, chạy bằng Unity 2022.3.62f2. Mở scene `Assets/Scenes/BenLau.unity` và bấm Play.
 
-## Chơi
-Chọn hạt ở thanh dưới → bấm ô trống để gieo → bấm lại để tưới (cây chỉ lớn khi đất ẩm) → cây chín thì bấm để thu hoạch.
+| Điều khiển | Hành động |
+|---|---|
+| WASD hoặc phím mũi tên | Di chuyển 8 hướng |
+| 1–6 | Chọn cuốc, bình tưới, hai loại hạt, cần câu và kiếm |
+| Click hoặc E trên ruộng | Dùng công cụ, thu cây chín |
+| E gần giếng, cầu gỗ, bàn, nhà hoặc đèn | Tương tác với địa điểm |
+| F hoặc click khi chọn kiếm | Đánh thường |
+| Space | Né |
+| Esc / F5 | Menu tạm dừng / lưu giữa ngày |
 
-## Build lại bản web
-Mở project bằng Unity 2022.3.62f2 (cần module WebGL) → menu **Farm → Build WebGL**.
-Hoặc dòng lệnh:
+Trong **Esc → Nhân vật**, bấm để đổi ngoại hình nam hoặc nữ. Lựa chọn được lưu vào tiến độ hiện tại.
 
-    Unity.exe -batchmode -nographics -projectPath . -executeMethod WebGLBuilder.Build -logFile build.log
+Chăm hai cây củ cải gần chín, thử thả câu từ cầu gỗ, rồi vào bìa phế tích để kiếm quặng. Đèn thử nghiệm nhận 6 củ cải, 3 cá và 10 quặng. Tại nhà có thể gửi nông sản và cá bán hoặc nghỉ. Bàn nông trại dùng để mua hạt và làm món.
 
-Kết quả nằm ở `Build/WebGL` (đã commit sẵn).
+## Bản build
 
-## Deploy Vercel
-`vercel.json` trỏ `outputDirectory` vào `Build/WebGL`, không có bước build.
-Import repo trên Vercel, giữ mặc định, bấm Deploy. Sau mỗi lần build lại bản web, commit `Build/WebGL` rồi push.
+Tài liệu thiết kế ưu tiên PC. Chọn mục tiêu Standalone trong **File → Build Settings** và cài module tương ứng nếu Unity chưa có.
+
+`Build/WebGL` chứa bản web Thung Lũng Đèn Sương. Để xuất lại, cài WebGL Build Support cho Unity 2022.3.62f2 rồi dùng **Farm → Build WebGL**. Vercel phục vụ trực tiếp thư mục này. Khi cập nhật bản web, commit mã nguồn và các tệp build rồi push nhánh được liên kết với Vercel.
+
+Xem [đối chiếu GDD mới](docs/MIST_VALLEY_IMPLEMENTATION.md) và [bàn giao](CODEX_HANDOFF.md).
+
+## Chỉnh map
+
+Trong scene **BenLau**, bật Gizmos rồi chỉnh các nhóm địa hình, công trình, mốc gameplay và vùng di chuyển trong Hierarchy. [Hướng dẫn bố trí scene](docs/BEN_LAU_SCENE.md).

@@ -1,25 +1,23 @@
 using System.IO;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
+using System;
 
 // Menu: Farm > Build WebGL  (hoặc batchmode: -executeMethod WebGLBuilder.Build)
 public static class WebGLBuilder
 {
-    const string ScenePath = "Assets/Scenes/Main.unity";
+    const string ScenePath = "Assets/Scenes/BenLau.unity";
 
     [MenuItem("Farm/Build WebGL")]
     public static void Build()
     {
         if (!File.Exists(ScenePath))
-        {
-            Directory.CreateDirectory("Assets/Scenes");
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            EditorSceneManager.SaveScene(scene, ScenePath);
-        }
+            throw new InvalidOperationException($"Không tìm thấy scene bản đồ: {ScenePath}");
+
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
-        PlayerSettings.productName = "Nong Trai Chise";
+        PlayerSettings.productName = "Mist Lantern Valley";
+        PlayerSettings.WebGL.template = "PROJECT:MistValleyLandscape";
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; // host tĩnh nào cũng chạy được
 
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thung Lũng Đèn Sương</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101b16; color: #f2e8cc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 8px; }
+    main { width: min(100%, 1440px, max(240px, calc((100dvh - 76px) * 1.7777778))); }
+    #player { position: relative; aspect-ratio: 16 / 9; background: #203426; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; }
+    canvas:focus-visible { outline: 2px solid #ebba69; outline-offset: -2px; }
+    #notice { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 16px; text-align: center; background: #203426; }
+    #notice[hidden] { display: none; }
+    progress { width: min(260px, 90%); accent-color: #ebba69; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0 0; }
+    footer p { margin: 0; font-size: .875rem; color: #d8d5b9; }
+    button { border: 1px solid #bca47d; border-radius: 3px; padding: 8px 12px; color: #f2e8cc; background: #304a39; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible { outline: 2px solid #ebba69; outline-offset: 2px; }
+    #player:fullscreen { width: 100%; height: 100%; display: grid; place-items: center; background: #101b16; }
+    #player:fullscreen canvas { width: min(100vw, calc(100vh * 1.7777778)); height: auto; aspect-ratio: 16 / 9; }
+    @media (max-width: 580px), (max-height: 440px) { footer p { display: none; } footer { justify-content: flex-end; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="player">
+      <canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="Thung Lũng Đèn Sương"></canvas>
+      <div id="notice" role="status">
+        <span id="status">Đang tải Thung Lũng Đèn Sương…</span>
+        <progress id="progress" max="1" value="0" aria-label="Tiến độ tải game"></progress>
+      </div>
+    </div>
+    <footer>
+      <p>WASD di chuyển · E tương tác · Esc mở túi</p>
+      <button id="fullscreen" type="button" disabled>Toàn màn hình</button>
+    </footer>
+  </main>
+  <script>
+    const canvas = document.querySelector("#unity-canvas");
+    const player = document.querySelector("#player");
+    const notice = document.querySelector("#notice");
+    const statusText = document.querySelector("#status");
+    const progress = document.querySelector("#progress");
+    const fullscreen = document.querySelector("#fullscreen");
+    const build = "Build/";
+    const config = {
+      dataUrl: build + "{{{ DATA_FILENAME }}}",
+      frameworkUrl: build + "{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: build + "{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      showBanner(message, type) {
+        if (type === "error") fail(message);
+        else console.warn(message);
+      }
+    };
+
+    let failed = false;
+    function fail(message) {
+      failed = true;
+      notice.hidden = false;
+      progress.hidden = true;
+      statusText.textContent = "Không tải được game. Hãy tải lại trang để thử lại.";
+      console.error(message);
+    }
+
+    fullscreen.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement === player) await document.exitFullscreen();
+        else await player.requestFullscreen();
+        canvas.focus({ preventScroll: true });
+      } catch (error) {
+        console.warn(error);
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreen.textContent = document.fullscreenElement === player ? "Thoát toàn màn hình" : "Toàn màn hình";
+    });
+
+    const loader = document.createElement("script");
+    loader.src = build + "{{{ LOADER_FILENAME }}}";
+    loader.onerror = () => fail("Unity loader failed to load.");
+    loader.onload = () => {
+      createUnityInstance(canvas, config, value => { progress.value = value; })
+        .then(() => {
+          if (failed) return;
+          notice.hidden = true;
+          fullscreen.disabled = !document.fullscreenEnabled;
+          canvas.focus({ preventScroll: true });
+        })
+        .catch(fail);
+    };
+    document.body.append(loader);
+  </script>
+</body>
+</html>
